@@ -1,7 +1,15 @@
 import type { SpanProcessor } from '@opentelemetry/sdk-trace-base';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { logger } from '@packages/telemetry';
-import { BraintrustSpanProcessor } from 'braintrust';
+import { createRequire } from 'node:module';
+
+// The ESM build of the Braintrust SDK assumes `require` exists, which isn't true in
+// an ES module project. Loading the CommonJS bundle via `createRequire` keeps the
+// SDK happy while preserving ESM elsewhere.
+const require = createRequire(import.meta.url);
+type BraintrustModule = typeof import('braintrust');
+const braintrust = require('braintrust') as BraintrustModule;
+const { BraintrustSpanProcessor } = braintrust;
 
 /**
  * Initialize OpenTelemetry with Braintrust exporter

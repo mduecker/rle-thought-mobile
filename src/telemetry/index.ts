@@ -7,6 +7,15 @@ type Primitive = string | number | boolean | null | undefined;
 // Only plain objects; reject primitives, arrays, and functions (have `length`)
 export type DatadogLogContext = { [k: string]: unknown } & object & { length?: never };
 
+type DatadogLogsLogger = {
+  info?: (msg: string, ctx?: Record<string, unknown>) => void;
+  warn?: (msg: string, ctx?: Record<string, unknown>) => void;
+  error?: (msg: string, ctx?: Record<string, unknown>) => void;
+  log?: (msg: string, ctx?: Record<string, unknown>) => void;
+};
+
+type DatadogLogsGlobal = { logger?: DatadogLogsLogger };
+
 const getDatadogTraceContext = (): { 'dd.trace_id': string; 'dd.span_id': string } => {
   const span = trace.getActiveSpan();
   if (!span) {
@@ -164,15 +173,7 @@ const write = (level: LogLevel, message: string, context?: DatadogLogContext, er
   const isBrowser = typeof window !== 'undefined';
   if (isBrowser && process.env.NODE_ENV !== 'development') {
     try {
-      type DatadogLogsLogger = {
-        info?: (msg: string, ctx?: Record<string, unknown>) => void;
-        warn?: (msg: string, ctx?: Record<string, unknown>) => void;
-        error?: (msg: string, ctx?: Record<string, unknown>) => void;
-        log?: (msg: string, ctx?: Record<string, unknown>) => void;
-      };
-      type DatadogLogsGlobal = { logger?: DatadogLogsLogger };
-      const globalWithDdLogs = window as unknown as { DD_LOGS?: DatadogLogsGlobal };
-      const dd = globalWithDdLogs.DD_LOGS;
+      const dd = (window as unknown as { DD_LOGS?: DatadogLogsGlobal }).DD_LOGS;
       const ddLogger = dd?.logger;
       if (ddLogger) {
         if (level === 'error' && typeof ddLogger.error === 'function') {

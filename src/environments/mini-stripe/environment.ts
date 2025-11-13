@@ -41,8 +41,8 @@ export const createMiniStripeEnvironment = (config?: MiniStripeEnvironmentConfig
     },
   });
 
-  // Create agent
-  const agent = createMiniStripeAgent();
+  // Create agent with tools
+  const agent = createMiniStripeAgent(toolFactory.tools);
 
   return {
     name: 'mini-stripe',
