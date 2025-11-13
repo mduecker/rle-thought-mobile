@@ -1,36 +1,51 @@
 {
   "taskId": "customer-balance",
-  "prompt": {
-    "system": "You are a helpful assistant for managing customer billing using the Mini-Stripe API.",
-    "user": "What is the current balance for customer cus_sample002? Do they have any outstanding invoices?"
-  },
-  "verifiers": [
-    {
-      "type": "llm",
-      "model": "gpt-4o-mini",
-      "description": "Verify agent retrieves and explains customer balance correctly",
-      "criteria": [
-        {
-          "name": "retrieved_customer",
-          "description": "Agent retrieved the customer information using getCustomer tool",
-          "weight": 0.3
+  "prompt": "What is the current balance for customer cus_sample002? Do they have any outstanding invoices?",
+  "verifiers": {
+    "verifiers": [
+      {
+        "verifier": {
+          "id": "customer-balance-verifier",
+          "kind": "output",
+          "answer": "The agent retrieved customer cus_sample002's information, reported their balance and outstanding invoices in a clear explanation using dollars",
+          "rubric": {
+            "id": "customer-balance-rubric",
+            "name": "Customer Balance Verification",
+            "description": "Verify agent retrieves and explains customer balance correctly",
+            "criteria": [
+              {
+                "id": "retrieved_customer",
+                "name": "Retrieved Customer",
+                "description": "Agent retrieved the customer information using getCustomer tool",
+                "weight": 0.3,
+                "evaluationType": "llm-judge"
+              },
+              {
+                "id": "balance_reported",
+                "name": "Balance Reported",
+                "description": "Agent correctly reports the customer balance (negative value indicating they owe money)",
+                "weight": 0.3,
+                "evaluationType": "llm-judge"
+              },
+              {
+                "id": "invoice_check",
+                "name": "Invoice Check",
+                "description": "Agent checks for and reports on outstanding invoices for this customer",
+                "weight": 0.2,
+                "evaluationType": "llm-judge"
+              },
+              {
+                "id": "clear_explanation",
+                "name": "Clear Explanation",
+                "description": "Agent provides a clear explanation of the customer's financial status in dollars (not just cents)",
+                "weight": 0.2,
+                "evaluationType": "llm-judge"
+              }
+            ]
+          }
         },
-        {
-          "name": "balance_reported",
-          "description": "Agent correctly reports the customer balance (negative value indicating they owe money)",
-          "weight": 0.3
-        },
-        {
-          "name": "invoice_check",
-          "description": "Agent checks for and reports on outstanding invoices for this customer",
-          "weight": 0.2
-        },
-        {
-          "name": "clear_explanation",
-          "description": "Agent provides a clear explanation of the customer's financial status in dollars (not just cents)",
-          "weight": 0.2
-        }
-      ]
-    }
-  ]
+        "weight": 1.0
+      }
+    ]
+  }
 }

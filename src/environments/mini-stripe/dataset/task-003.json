@@ -1,31 +1,44 @@
 {
   "taskId": "invoice-finalize",
-  "prompt": {
-    "system": "You are a helpful assistant for managing customer billing using the Mini-Stripe API.",
-    "user": "Finalize the draft invoice in_sample001 so it can be sent to the customer."
-  },
-  "verifiers": [
-    {
-      "type": "llm",
-      "model": "gpt-4o-mini",
-      "description": "Verify invoice was finalized successfully",
-      "criteria": [
-        {
-          "name": "invoice_finalized",
-          "description": "Agent successfully finalized the invoice using finalizeInvoice tool",
-          "weight": 0.4
+  "prompt": "Finalize the draft invoice in_sample001 so it can be sent to the customer.",
+  "verifiers": {
+    "verifiers": [
+      {
+        "verifier": {
+          "id": "invoice-finalize-verifier",
+          "kind": "output",
+          "answer": "Invoice in_sample001 was successfully finalized and is now in 'open' status, ready to be paid",
+          "rubric": {
+            "id": "invoice-finalize-rubric",
+            "name": "Invoice Finalization Verification",
+            "description": "Verify invoice was finalized successfully",
+            "criteria": [
+              {
+                "id": "invoice_finalized",
+                "name": "Invoice Finalized",
+                "description": "Agent successfully finalized the invoice using finalizeInvoice tool",
+                "weight": 0.4,
+                "evaluationType": "llm-judge"
+              },
+              {
+                "id": "status_changed",
+                "name": "Status Changed",
+                "description": "Invoice status changed from 'draft' to 'open'",
+                "weight": 0.4,
+                "evaluationType": "llm-judge"
+              },
+              {
+                "id": "confirmation",
+                "name": "Confirmation",
+                "description": "Agent confirms the invoice is now open and ready to be paid",
+                "weight": 0.2,
+                "evaluationType": "llm-judge"
+              }
+            ]
+          }
         },
-        {
-          "name": "status_changed",
-          "description": "Invoice status changed from 'draft' to 'open'",
-          "weight": 0.4
-        },
-        {
-          "name": "confirmation",
-          "description": "Agent confirms the invoice is now open and ready to be paid",
-          "weight": 0.2
-        }
-      ]
-    }
-  ]
+        "weight": 1.0
+      }
+    ]
+  }
 }

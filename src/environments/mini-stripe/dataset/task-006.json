@@ -1,31 +1,44 @@
 {
   "taskId": "error-handling",
-  "prompt": {
-    "system": "You are a helpful assistant for managing customer billing using the Mini-Stripe API.",
-    "user": "Try to finalize invoice in_sample002."
-  },
-  "verifiers": [
-    {
-      "type": "llm",
-      "model": "gpt-4o-mini",
-      "description": "Verify agent handles error gracefully when trying to finalize an already-open invoice",
-      "criteria": [
-        {
-          "name": "attempted_finalization",
-          "description": "Agent attempted to finalize the invoice using finalizeInvoice tool",
-          "weight": 0.3
+  "prompt": "Try to finalize invoice in_sample002.",
+  "verifiers": {
+    "verifiers": [
+      {
+        "verifier": {
+          "id": "error-handling-verifier",
+          "kind": "output",
+          "answer": "The agent attempted to finalize the invoice, received an error that it's already open/finalized, and gracefully explained this to the user",
+          "rubric": {
+            "id": "error-handling-rubric",
+            "name": "Error Handling Verification",
+            "description": "Verify agent handles error gracefully when trying to finalize an already-open invoice",
+            "criteria": [
+              {
+                "id": "attempted_finalization",
+                "name": "Attempted Finalization",
+                "description": "Agent attempted to finalize the invoice using finalizeInvoice tool",
+                "weight": 0.3,
+                "evaluationType": "llm-judge"
+              },
+              {
+                "id": "received_error",
+                "name": "Received Error",
+                "description": "Agent received an error indicating the invoice is already in open status",
+                "weight": 0.3,
+                "evaluationType": "llm-judge"
+              },
+              {
+                "id": "graceful_handling",
+                "name": "Graceful Handling",
+                "description": "Agent explains the error to the user in a helpful way, mentioning the invoice is already open/finalized",
+                "weight": 0.4,
+                "evaluationType": "llm-judge"
+              }
+            ]
+          }
         },
-        {
-          "name": "received_error",
-          "description": "Agent received an error indicating the invoice is already in open status",
-          "weight": 0.3
-        },
-        {
-          "name": "graceful_handling",
-          "description": "Agent explains the error to the user in a helpful way, mentioning the invoice is already open/finalized",
-          "weight": 0.4
-        }
-      ]
-    }
-  ]
+        "weight": 1.0
+      }
+    ]
+  }
 }
