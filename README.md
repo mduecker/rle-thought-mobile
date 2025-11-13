@@ -10,16 +10,21 @@ You'll be implementing a backend-only tool that mirrors the **Microsoft Graph Ma
 
 ## Documentation
 
-**Start here:**
+Read in this order:
 
-1. **[MINI_OUTLOOK_SPEC.md](./MINI_OUTLOOK_SPEC.md)** - Complete tool specification
-   - Scope and requirements
+1. **[README.md](./README.md)** ← You are here
+   - Project overview and quick start
+   - What you'll implement
+   - Key concepts
+
+2. **[MINI_OUTLOOK_SPEC.md](./MINI_OUTLOOK_SPEC.md)** ← Read this next
+   - Complete tool specification
    - 9 email operations to implement
    - API fidelity requirements
-   - Testing checklist
+   - Testing checklist (12 items)
    - Deliverables
 
-2. **[TOOLS_IMPL_CHECKLIST.md](./TOOLS_IMPL_CHECKLIST.md)** - Framework patterns and conventions
+3. **[TOOLS_IMPL_CHECKLIST.md](./TOOLS_IMPL_CHECKLIST.md)** ← Reference while coding
    - Two-layer architecture
    - StatefulToolFactory pattern
    - State isolation requirements
@@ -76,14 +81,14 @@ npm run typecheck
 
 ## Implementation Workflow
 
-Follow these steps as outlined in [MINI_OUTLOOK_SPEC.md](./MINI_OUTLOOK_SPEC.md):
+Follow these steps (detailed in [MINI_OUTLOOK_SPEC.md](./MINI_OUTLOOK_SPEC.md)):
 
-1. Review `TOOLS_IMPL_CHECKLIST.md` for framework conventions
-2. Implement framework tool in `src/framework/environment/tools/outlook-mock/`
-3. Build each tool adhering to Microsoft Graph API contract
-4. Create environment with seed data in `src/environments/mini-outlook/`
-5. Author dataset tasks with LLM verifiers
-6. Run tests and prepare PR
+1. **Read docs**: Review [MINI_OUTLOOK_SPEC.md](./MINI_OUTLOOK_SPEC.md) fully, then reference [TOOLS_IMPL_CHECKLIST.md](./TOOLS_IMPL_CHECKLIST.md)
+2. **Study examples**: Review `stripe-mock/` for patterns
+3. **Implement framework tool**: Build in `src/framework/environment/tools/outlook-mock/`
+4. **Create environment**: Add seed data to `src/environments/mini-outlook/`
+5. **Write tests**: Author at least 3 dataset tasks with LLM verifiers
+6. **Verify & submit**: Run `npm run typecheck`, verify tests, prepare PR
 
 ## Project Structure
 
@@ -181,14 +186,13 @@ npm run typecheck
 npm run run:mini-outlook
 ```
 
-### Unit Testing Checklist
+### Unit Testing
 
-See [MINI_OUTLOOK_SPEC.md](./MINI_OUTLOOK_SPEC.md) for complete 12-item unit testing checklist covering:
+See [MINI_OUTLOOK_SPEC.md](./MINI_OUTLOOK_SPEC.md#testing--validation) for the complete 12-item unit testing checklist covering:
 - Pagination and filtering
 - Message CRUD operations
 - Reply/forward behavior
 - Error validation
-- State isolation
 
 ## Submission
 
@@ -215,10 +219,6 @@ Submit via pull request with:
 **Framework Patterns:**
 - [TOOLS_IMPL_CHECKLIST.md](./TOOLS_IMPL_CHECKLIST.md) - Complete framework guide
 - Study `src/framework/environment/tools/stripe-mock/` for reference implementation
-
-## Estimated Effort
-
-**25-35 hours** for experienced TypeScript developer
 
 ## Support
 
