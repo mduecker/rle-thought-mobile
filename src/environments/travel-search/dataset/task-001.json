@@ -1,0 +1,53 @@
+{
+  "taskId": "travel-001",
+  "prompt": {
+    "prompt": {
+      "system": "Find me the cheapest day and flight to fly from San Francisco (SFO) to New York (JFK) any day in July 2026. I need direct flights only. Tell me which day has the cheapest flights and show me the best options for that day."
+    }
+  },
+  "answer": "cheapest flight day and options provided",
+  "verifiers": {
+    "verifiers": [
+      {
+        "verifier": {
+          "id": "flight-search-output",
+          "kind": "output",
+          "answer": "cheapest flight day and options provided",
+          "rubric": {
+            "id": "flight-search-rubric",
+            "name": "Flight Search Rubric",
+            "description": "Evaluates whether the agent successfully found the cheapest day to fly and provided flight options",
+            "criteria": [
+              {
+                "id": "search-completeness",
+                "name": "Cheapest Day Identification",
+                "description": "The agent successfully identified the cheapest day to fly in July 2026",
+                "weight": 0.35,
+                "evaluationType": "llm-judge"
+              },
+              {
+                "id": "information-quality",
+                "name": "Flight Information Quality",
+                "description": "The response includes specific flight prices, departure times, airline names, and identifies the cheapest option",
+                "weight": 0.35,
+                "evaluationType": "llm-judge"
+              },
+              {
+                "id": "relevance",
+                "name": "Relevance and Accuracy",
+                "description": "The flights are direct flights from SFO to JFK for July 2026, and the cheapest day/option is clearly identified",
+                "weight": 0.3,
+                "evaluationType": "llm-judge"
+              }
+            ]
+          }
+        },
+        "weight": 1.0
+      }
+    ],
+    "consensus": {
+      "n": 3,
+      "strategy": "majority"
+    }
+  }
+}

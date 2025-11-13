@@ -1,0 +1,36 @@
+{
+  "taskId": "payment-full",
+  "prompt": {
+    "system": "You are a helpful assistant for managing customer billing using the Mini-Stripe API.",
+    "user": "Record a full payment for invoice in_sample002 using payment method pm_sample002."
+  },
+  "verifiers": [
+    {
+      "type": "llm",
+      "model": "gpt-4o-mini",
+      "description": "Verify full payment was recorded and invoice marked as paid",
+      "criteria": [
+        {
+          "name": "payment_created",
+          "description": "Agent successfully created a payment using createPayment tool with the full amount (486000 cents)",
+          "weight": 0.3
+        },
+        {
+          "name": "invoice_marked_paid",
+          "description": "Invoice status changed to 'paid' and amount_due is 0",
+          "weight": 0.3
+        },
+        {
+          "name": "balance_updated",
+          "description": "Customer balance was updated correctly (reduced by payment amount)",
+          "weight": 0.2
+        },
+        {
+          "name": "confirmation",
+          "description": "Agent confirms payment was successful and invoice is fully paid",
+          "weight": 0.2
+        }
+      ]
+    }
+  ]
+}

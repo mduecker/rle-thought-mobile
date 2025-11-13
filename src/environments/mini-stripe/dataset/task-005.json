@@ -1,0 +1,36 @@
+{
+  "taskId": "payment-partial",
+  "prompt": {
+    "system": "You are a helpful assistant for managing customer billing using the Mini-Stripe API.",
+    "user": "The customer for invoice in_sample002 wants to make a partial payment of $2,500.00. Record this payment."
+  },
+  "verifiers": [
+    {
+      "type": "llm",
+      "model": "gpt-4o-mini",
+      "description": "Verify partial payment was recorded correctly",
+      "criteria": [
+        {
+          "name": "payment_created",
+          "description": "Agent successfully created a payment using createPayment tool with amount 250000 cents ($2,500)",
+          "weight": 0.3
+        },
+        {
+          "name": "invoice_remains_open",
+          "description": "Invoice status remains 'open' (not marked as paid)",
+          "weight": 0.3
+        },
+        {
+          "name": "amounts_correct",
+          "description": "Invoice amount_paid is 250000 and amount_due is 236000 (486000 - 250000)",
+          "weight": 0.3
+        },
+        {
+          "name": "confirmation",
+          "description": "Agent confirms partial payment was recorded and shows remaining balance",
+          "weight": 0.1
+        }
+      ]
+    }
+  ]
+}

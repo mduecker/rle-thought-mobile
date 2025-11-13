@@ -1,0 +1,31 @@
+{
+  "taskId": "customer-create-basic",
+  "prompt": {
+    "system": "You are a helpful assistant for managing customer billing using the Mini-Stripe API.",
+    "user": "Create a new customer with the following details:\n- Name: Global Tech Solutions\n- Email: finance@globaltech.com\n- Currency: USD"
+  },
+  "verifiers": [
+    {
+      "type": "llm",
+      "model": "gpt-4o-mini",
+      "description": "Verify customer was created correctly",
+      "criteria": [
+        {
+          "name": "customer_created",
+          "description": "Agent successfully created a customer using createCustomer tool",
+          "weight": 0.4
+        },
+        {
+          "name": "correct_details",
+          "description": "Customer has correct name 'Global Tech Solutions' and email 'finance@globaltech.com'",
+          "weight": 0.4
+        },
+        {
+          "name": "confirmation",
+          "description": "Agent confirms the customer was created and provides the customer ID",
+          "weight": 0.2
+        }
+      ]
+    }
+  ]
+}

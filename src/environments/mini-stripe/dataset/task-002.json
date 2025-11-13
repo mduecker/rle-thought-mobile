@@ -1,0 +1,36 @@
+{
+  "taskId": "invoice-create-complex",
+  "prompt": {
+    "system": "You are a helpful assistant for managing customer billing using the Mini-Stripe API.",
+    "user": "Create a new invoice for customer cus_sample001 with the following line items:\n1. Cloud Hosting - 12 months @ $99.00/month\n2. Technical Support - 12 months @ $49.00/month\n3. SSL Certificate - 1 @ $150.00\n\nAdd 8% tax and set the due date to 30 days from now."
+  },
+  "verifiers": [
+    {
+      "type": "llm",
+      "model": "gpt-4o-mini",
+      "description": "Verify invoice was created with correct calculations",
+      "criteria": [
+        {
+          "name": "invoice_created",
+          "description": "Agent successfully created an invoice using createInvoice tool",
+          "weight": 0.3
+        },
+        {
+          "name": "correct_line_items",
+          "description": "Invoice has all 3 line items with correct descriptions and amounts (11880, 5880, and 15000 cents)",
+          "weight": 0.3
+        },
+        {
+          "name": "correct_calculations",
+          "description": "Subtotal is 32760 cents, tax is 2620 cents (8%), and total is 35380 cents",
+          "weight": 0.3
+        },
+        {
+          "name": "confirmation",
+          "description": "Agent provides invoice ID and confirms the amounts",
+          "weight": 0.1
+        }
+      ]
+    }
+  ]
+}
