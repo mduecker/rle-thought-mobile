@@ -1,101 +1,107 @@
 import type {
   ConsensusStrategy,
-  RubricResult,
+  CriterionResult,
+  GraderCtx,
+  OutputCriterionResult,
+  OutputVerifierResult,
+  StateCheckCriterionResult,
+  StateVerifierResult,
   Verifier,
-  VerifierCtx,
   VerifierResult,
 } from '@packages/rle/framework/types';
+import { mean, minimum, weightedAverage } from '@packages/rle/framework/environment/utils/verifier-utils';
 
-/**
- * Merges rubric results from multiple consensus runs into a single rubric array.
- * Each criterion is labeled with its run number (e.g., criterion-id:1, criterion-id:2).
- *
- * @param allRuns - Array of verifier results from all consensus runs
- * @returns Merged rubric results with labeled criteria from all runs
- */
-const mergeRubricsFromRuns = (allRuns: VerifierResult[]): RubricResult[] => {
-  // Group rubrics by rubricId across all runs
-  const rubricMap = new Map<string, RubricResult>();
+const aggregateConsensusCriteriaResults = (
+  allRunsCriteria: CriterionResult[][],
+  strategy: ConsensusStrategy
+): CriterionResult[] => {
+  if (allRunsCriteria.length === 0) return [];
 
-  allRuns.forEach((run, runIndex) => {
-    const runNumber = runIndex + 1;
+  // Get all unique criterion IDs from the first run
+  const firstRun = allRunsCriteria[0];
+  if (!firstRun) return [];
 
-    run.rubrics.forEach((rubric: RubricResult) => {
-      const existing = rubricMap.get(rubric.rubricId);
+  // For each criterion, aggregate scores across all runs
+  return firstRun.map((criterion, idx) => {
+    // Collect scores for this criterion across all runs
+    const scoresForCriterion = allRunsCriteria.map(run => run[idx]?.score ?? 0);
 
-      if (existing) {
-        // Add this run's criteria to the existing rubric
-        const labeledCriteria = rubric.criteria.map(criterion => ({
-          ...criterion,
-          id: `${criterion.id}:${runNumber}`,
-        }));
-        existing.criteria.push(...labeledCriteria);
-      } else {
-        // Create new rubric entry with labeled criteria
-        rubricMap.set(rubric.rubricId, {
-          rubricId: rubric.rubricId,
-          score: rubric.score, // Will be recalculated later
-          criteria: rubric.criteria.map(criterion => ({
-            ...criterion,
-            id: `${criterion.id}:${runNumber}`,
-          })),
-        });
-      }
-    });
+    // Apply consensus strategy
+    const aggregatedScore = strategy === 'unanimous' ? minimum(scoresForCriterion) : mean(scoresForCriterion);
+
+    // Return the criterion with the aggregated score
+    return {
+      ...criterion,
+      score: aggregatedScore,
+    };
   });
-
-  return Array.from(rubricMap.values());
 };
 
 /**
- * Creates a verifier with consensus strategy.
- * Runs the verifier N times and merges all results, labeling each criterion with its run number.
- *
- * @param verifierFn - The verifier to run
- * @param opts - Consensus configuration
- * @param opts.n - The number of times to run the verifier
- * @param opts.strategy - The consensus strategy to use ('majority' uses average, 'unanimous' uses minimum)
- * @returns The verifier with consensus strategy
+ * Runs a verifier with consensus: executes it n times and aggregates results at the criterion level.
  */
-export const withConsensus = (
-  verifierFn: (ctx: VerifierCtx) => Promise<VerifierResult>,
-  opts: { n: number; strategy: ConsensusStrategy }
-): Verifier => {
-  const { n, strategy } = opts;
+export const runVerifierWithConsensus = async (
+  verifier: Verifier,
+  ctx: GraderCtx,
+  n: number,
+  strategy: ConsensusStrategy
+): Promise<VerifierResult> => {
+  // Run the verifier n times in parallel
+  const runs = await Promise.all(Array.from({ length: n }, () => verifier(ctx)));
 
-  return async (ctx: VerifierCtx): Promise<VerifierResult> => {
-    // Run the verifier n times
-    const runs: VerifierResult[] = await Promise.all(Array.from({ length: Math.max(1, n | 0) }, () => verifierFn(ctx)));
+  // Check if this is an output or state verifier by checking the first run
+  const firstRun = runs[0];
+  if (!firstRun) {
+    throw new Error('Consensus run produced no results');
+  }
 
-    const firstRun = runs[0];
-    if (!firstRun) {
-      throw new Error('No runs found');
+  // Extract all criterion results from all runs
+  const allCriteriaResults = runs.map(run => {
+    if ('criteriaResults' in run) {
+      return run.criteriaResults ?? [];
     }
+    return [];
+  });
 
-    // Merge all rubrics from all runs, labeling criteria with run numbers
-    const mergedRubrics = mergeRubricsFromRuns(runs);
+  // Determine verifier type and aggregate accordingly
+  if (firstRun.verifierConfig.kind === 'output') {
+    const aggregatedCriteria = aggregateConsensusCriteriaResults(
+      allCriteriaResults as OutputCriterionResult[][],
+      strategy
+    );
 
-    // Calculate aggregated score based on strategy
-    const aggregatedScore = (() => {
-      switch (strategy) {
-        case 'unanimous':
-          // Unanimous: use minimum score across all runs
-          return Math.min(...runs.map(r => r.score));
+    // Recalculate the overall verifier score from aggregated criteria using original weights from config
+    const criteriaWeights = firstRun.verifierConfig.rubric.criteria.map(c => c.weight);
+    const verifierScore = weightedAverage(
+      aggregatedCriteria.map((c, idx) => ({ item: c.score, weight: criteriaWeights[idx] ?? 1 }))
+    );
 
-        case 'majority':
-          // Majority: use average score across all runs
-          return runs.reduce((sum, r) => sum + r.score, 0) / runs.length;
-
-        default:
-          throw new Error(`Unsupported consensus strategy: ${strategy}`);
-      }
-    })();
-
-    // All runs execute the same verifier, so they share the same id
     return {
-      id: firstRun.id,
-      score: aggregatedScore,
-      rubrics: mergedRubrics,
-    };
-  };
+      score: verifierScore,
+      verifierConfig: firstRun.verifierConfig,
+      criteriaResults: aggregatedCriteria,
+      consensusRunsCriteria: allCriteriaResults as OutputCriterionResult[][],
+    } as OutputVerifierResult;
+  } else if (firstRun.verifierConfig.kind === 'state') {
+    const aggregatedCriteria = aggregateConsensusCriteriaResults(
+      allCriteriaResults as StateCheckCriterionResult[][],
+      strategy
+    );
+
+    // Recalculate the overall verifier score from aggregated criteria using original weights from config
+    const criteriaWeights = firstRun.verifierConfig.rubric.criteria.map(c => c.weight);
+    const verifierScore = weightedAverage(
+      aggregatedCriteria.map((c, idx) => ({ item: c.score, weight: criteriaWeights[idx] ?? 1 }))
+    );
+
+    return {
+      score: verifierScore,
+      verifierConfig: firstRun.verifierConfig,
+      criteriaResults: aggregatedCriteria,
+      consensusRunsCriteria: allCriteriaResults as StateCheckCriterionResult[][],
+    } as StateVerifierResult;
+  }
+
+  // For trajectory or other verifier types, just return the first run for now
+  return firstRun;
 };

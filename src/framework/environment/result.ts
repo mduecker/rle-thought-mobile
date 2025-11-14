@@ -1,4 +1,4 @@
-import type { RunResult, VerifierSetResult } from '@packages/rle/framework/types';
+import type { GraderResult, RunResult } from '@packages/rle/framework/types';
 import type { StepResult, ToolSet } from 'ai';
 
 export const createRunResult = (result: {
@@ -7,7 +7,7 @@ export const createRunResult = (result: {
   observation: string;
   error: string | null;
   reward: number;
-  verifiers: VerifierSetResult;
+  verifiers: GraderResult;
 }): RunResult => {
   // TODO: return an object to handle the result data as well
   // Such as writers
