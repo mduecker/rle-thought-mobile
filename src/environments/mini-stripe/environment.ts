@@ -49,6 +49,7 @@ export const createMiniStripeEnvironment = (config?: MiniStripeEnvironmentConfig
     agent,
     tools: toolFactory.tools,
     lifecycle: toolFactory.lifecycle,
+    toolVerifiers: {},
     episodeId,
   };
 };
