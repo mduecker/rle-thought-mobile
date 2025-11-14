@@ -8,7 +8,8 @@ import type {
 } from '@packages/rle/framework/types';
 import type { StepResult, ToolSet } from 'ai';
 import { parallel } from 'radash';
-import { buildVerifierSetFromConfig, environment } from './index';
+import { createRubricGrader, validateDatasetVerifiers } from './grader';
+import { environment } from './index';
 import { createRunResult } from './result';
 
 /**
@@ -19,17 +20,18 @@ const runTaskWithPassAtK = async (env: EnvironmentConfig, dataPoint: DataPoint, 
 
   for (let i = 0; i < k; i++) {
     try {
+      validateDatasetVerifiers(dataPoint.verifiers, env.toolVerifiers);
       // Initialize environment tools
       await env.lifecycle.init();
 
       // Build verifiers from the task's configuration
-      const verifierSet = buildVerifierSetFromConfig(dataPoint.verifiers);
+      const grader = createRubricGrader(dataPoint.verifiers, env.toolVerifiers);
 
       // Create environment instance for this task with the verifiers
       const taskEnv = environment(env.name, {
         agent: env.agent,
         tools: env.tools,
-        verifiers: verifierSet,
+        grader,
         lifecycle: env.lifecycle,
       });
 
@@ -44,7 +46,7 @@ const runTaskWithPassAtK = async (env: EnvironmentConfig, dataPoint: DataPoint, 
         observation: '',
         error: errorMessage,
         reward: 0,
-        verifiers: { score: 0, verifiers: {} },
+        verifiers: { score: 0, verifierResults: [] },
       });
       results.push(errorResult);
     } finally {

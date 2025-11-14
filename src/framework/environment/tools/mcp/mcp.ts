@@ -172,7 +172,7 @@ export const createMCPTool = (options: MCPToolOptions): StatefulToolFactory<MCPT
         stateContainer.set(null);
         clearTools(tools);
       },
-      getState: () => stateContainer.get() as MCPToolState,
+      getState: () => Promise.resolve(stateContainer.get() as MCPToolState),
     },
   };
 };

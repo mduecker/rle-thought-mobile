@@ -1,5 +1,5 @@
 import type { StepResult, ToolSet } from 'ai';
-import type { VerifierSetResult } from './verifier';
+import type { GraderResult } from './verifier';
 
 /**
  * Result of a single run stored in the result.jsonl file
@@ -10,7 +10,7 @@ export type RunResult = {
   observation: string;
   error: string | null;
   reward: number;
-  verifiers: VerifierSetResult;
+  verifiers: GraderResult;
 };
 
 /**

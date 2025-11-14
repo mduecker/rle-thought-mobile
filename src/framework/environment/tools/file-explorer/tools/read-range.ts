@@ -8,7 +8,7 @@ import { getRangeValues, loadWorkbook } from './xlsx-utils';
 /**
  * Create the read_range tool
  */
-export const createReadRangeTool = (getState: () => FileExplorerState) => {
+export const createReadRangeTool = (getState: () => Promise<FileExplorerState>) => {
   return tool({
     description: 'Read a range of cells from an XLSX file.',
     inputSchema: z.object({
@@ -17,7 +17,7 @@ export const createReadRangeTool = (getState: () => FileExplorerState) => {
       range: z.string().describe('A1 notation range to read (e.g., "A1:B10")'),
     }),
     execute: async ({ path: inputPath, sheetName, range }) => {
-      const state = getState();
+      const state = await getState();
       let filePath: string;
 
       if (state.sandboxManager) {

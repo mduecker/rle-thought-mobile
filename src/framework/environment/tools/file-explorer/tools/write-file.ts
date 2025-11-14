@@ -2,9 +2,9 @@ import type { Buffer } from 'node:buffer';
 import type { FileExplorerState } from '../types';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import * as XLSX from '@e965/xlsx';
 import { tool } from 'ai';
 import Papa from 'papaparse';
-import * as XLSX from 'xlsx';
 import { z } from 'zod';
 import { safeJoin } from '../index';
 
@@ -16,7 +16,7 @@ const ensureParentDir = async (filePath: string): Promise<void> => {
 /**
  * Create the write_file tool
  */
-export const createWriteFileTool = (getState: () => FileExplorerState) => {
+export const createWriteFileTool = (getState: () => Promise<FileExplorerState>) => {
   return tool({
     description: 'Write a file. If path ends with .xlsx, the content must be CSV text.',
     inputSchema: z.object({
@@ -24,7 +24,7 @@ export const createWriteFileTool = (getState: () => FileExplorerState) => {
       content: z.string().describe('File content. If writing to an .xlsx file, provide CSV text for the spreadsheet.'),
     }),
     execute: async ({ path: inputPath, content }) => {
-      const state = getState();
+      const state = await getState();
       let absolutePath: string;
       let workingPath: string;
 

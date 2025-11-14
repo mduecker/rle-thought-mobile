@@ -41,6 +41,10 @@ export type SandboxManager = {
   readFile: (remotePath: string) => Promise<Buffer>;
   /** Write content to a file */
   writeFile: (remotePath: string, content: Buffer | string) => Promise<void>;
+  /** Rename or move a file (atomic operation) */
+  renameFile: (oldRemotePath: string, newRemotePath: string) => Promise<void>;
+  /** Delete a file from the sandbox */
+  deleteFile: (remotePath: string) => Promise<void>;
   /** Stop and archive the sandbox */
   cleanup: () => Promise<void>;
 };

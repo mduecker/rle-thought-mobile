@@ -5,14 +5,14 @@ import { z } from 'zod';
 /**
  * Create the get_thread tool
  */
-export const createGetThreadTool = (getState: () => EmailToolState) => {
+export const createGetThreadTool = (getState: () => Promise<EmailToolState>) => {
   return tool({
     description: 'Get email thread with all messages',
     inputSchema: z.object({
       thread_id: z.number().int().positive().describe('The thread ID to retrieve'),
     }),
     execute: async ({ thread_id }) => {
-      const { threads, emails } = getState();
+      const { threads, emails } = await getState();
       const thread = threads[thread_id];
 
       if (!thread) {

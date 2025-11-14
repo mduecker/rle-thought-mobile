@@ -265,7 +265,7 @@ export const createComposioTool = (options: ComposioToolOptions): StatefulToolFa
 
         logger.info('[Composio] Reset complete');
       },
-      getState: () => stateContainer.current as ComposioToolState,
+      getState: () => Promise.resolve(stateContainer.current as ComposioToolState),
     },
   };
 };

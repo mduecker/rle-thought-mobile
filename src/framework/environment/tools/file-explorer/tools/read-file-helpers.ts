@@ -1,6 +1,6 @@
 import type { Buffer } from 'node:buffer';
 import fs from 'node:fs/promises';
-import * as XLSX from 'xlsx';
+import * as XLSX from '@e965/xlsx';
 
 export const readTxt = async (path: string): Promise<string> => {
   return await fs.readFile(path, 'utf8');

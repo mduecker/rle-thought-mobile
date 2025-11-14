@@ -1,10 +1,12 @@
 import type { StatefulToolFactory } from '@packages/rle/framework/types';
 import type { ToolSet } from 'ai';
+import type { FileExplorerStateManager } from './state';
 import type { FileExplorerOptions, FileExplorerState } from './types';
 import fsPromises from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { logger } from '@packages/telemetry';
+import { createDaytonaFileExplorerState, createLocalFileExplorerState } from './state';
 import { createFilterSheetTool } from './tools/filter-sheet';
 import { createListFilesTool } from './tools/list-files';
 import { createListSheetsTool } from './tools/list-sheets';
@@ -93,13 +95,13 @@ export const createFileExplorerTool = (options: FileExplorerOptions): StatefulTo
   const { directory, readOnly = false, episodeId, sandboxManager } = options;
 
   // State managed via closure
-  let state: FileExplorerState | null = null;
+  let stateManager: FileExplorerStateManager | null = null;
 
-  const getState = (): FileExplorerState => {
-    if (!state) {
+  const getState = (): Promise<FileExplorerState> => {
+    if (!stateManager) {
       throw new Error('File explorer tool not initialized. Call lifecycle.init() first.');
     }
-    return state;
+    return stateManager.getState();
   };
 
   // Create all tool instances with access to state
@@ -139,12 +141,15 @@ export const createFileExplorerTool = (options: FileExplorerOptions): StatefulTo
           // Create temp directory for complex file processing
           const tempDir = await fsPromises.mkdtemp(path.join(os.tmpdir(), `rl-file-processing-${episodeId}-`));
 
-          state = {
-            directory,
-            folder: episodeId,
-            sandboxManager,
-            tempDir,
-          };
+          stateManager = createDaytonaFileExplorerState(
+            {
+              directory,
+              folder: episodeId,
+              sandboxManager,
+              tempDir,
+            },
+            sandboxManager
+          );
 
           logger.info(`[FileExplorer] Initialized with Daytona sandbox: ${sandboxManager.sandboxId}`);
         } else {
@@ -154,88 +159,27 @@ export const createFileExplorerTool = (options: FileExplorerOptions): StatefulTo
           await copyDirectoryContents(sourceDir, tempBase);
           const folder = tempBase.split('/').pop()!;
 
-          state = {
+          stateManager = createLocalFileExplorerState({
             directory: tempBase,
             folder,
-          };
+          });
 
           logger.info(`[FileExplorer] Initialized with local temp directory: ${tempBase}`);
         }
       },
       reset: async () => {
-        if (state) {
-          try {
-            // Clean up temp directory (either local or processing temp)
-            if (state.tempDir) {
-              await fsPromises.rm(state.tempDir, { recursive: true, force: true });
-              logger.info('[FileExplorer] Cleaned up temp processing directory');
-            } else if (!state.sandboxManager) {
-              // Only clean up directory if not using sandbox (local mode)
-              await fsPromises.rm(state.directory, { recursive: true, force: true });
-              logger.info('[FileExplorer] Cleaned up local temp directory');
-            }
-          } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            logger.warn('[FileExplorer] Failed to clean up temp directory:', { error: errorMessage });
-          }
-          state = null;
+        if (stateManager) {
+          await stateManager.cleanup();
+          logger.info('[FileExplorer] Cleaned up resources');
+          stateManager = null;
         }
       },
       export: async (outputDir: string) => {
-        if (!state) return [];
-
-        const artifacts: Array<{ filename: string; absolutePath: string }> = [];
-        const outputDataroomDir = path.join(outputDir, 'dataroom');
-        await fsPromises.mkdir(outputDataroomDir, { recursive: true });
-
-        if (state.sandboxManager) {
-          // Download all files from sandbox to output directory
-          await state.sandboxManager.downloadDirectory(state.directory, outputDataroomDir);
-
-          // Build artifacts list
-          const buildArtifactsList = async (localDir: string, basePath: string) => {
-            const entries = await fsPromises.readdir(localDir, { withFileTypes: true });
-            for (const entry of entries) {
-              const localPath = path.join(localDir, entry.name);
-              const relativePath = path.join(basePath, entry.name);
-              if (entry.isDirectory()) {
-                await buildArtifactsList(localPath, relativePath);
-              } else if (entry.isFile()) {
-                artifacts.push({
-                  filename: relativePath,
-                  absolutePath: localPath,
-                });
-              }
-            }
-          };
-
-          await buildArtifactsList(outputDataroomDir, '');
-        } else {
-          // Copy all files from local temp directory to output directory
-          const copyRecursive = async (src: string, dest: string) => {
-            const entries = await fsPromises.readdir(src, { withFileTypes: true });
-            for (const entry of entries) {
-              const srcPath = path.join(src, entry.name);
-              const destPath = path.join(dest, entry.name);
-              if (entry.isDirectory()) {
-                await fsPromises.mkdir(destPath, { recursive: true });
-                await copyRecursive(srcPath, destPath);
-              } else if (entry.isFile()) {
-                await fsPromises.copyFile(srcPath, destPath);
-                artifacts.push({
-                  filename: path.relative(state!.directory, srcPath),
-                  absolutePath: destPath,
-                });
-              }
-            }
-          };
-
-          await copyRecursive(state.directory, outputDataroomDir);
-        }
-
-        return artifacts;
+        return stateManager?.export?.(outputDir) ?? [];
       },
-      getState: () => state as FileExplorerState,
+      getState: async () => {
+        return await stateManager!.getState();
+      },
     },
   };
 };

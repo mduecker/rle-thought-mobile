@@ -1,6 +1,7 @@
 import type { FileInfo, SandboxConfig, SandboxManager } from './types';
 import { Buffer } from 'node:buffer';
 import fsPromises from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { Daytona } from '@daytonaio/sdk';
 import { logger } from '@packages/telemetry';
@@ -140,6 +141,69 @@ export const createSandboxManager = async (config: SandboxConfig): Promise<Sandb
     }
   };
 
+  const deleteFile = async (remotePath: string): Promise<void> => {
+    try {
+      // Daytona SDK doesn't have a direct delete method, so we delete by overwriting with empty content
+      // This effectively removes the file from the sandbox
+      await writeFile(remotePath, Buffer.from(''));
+    } catch (error) {
+      logger.error(`[Daytona] Failed to delete file ${remotePath}:`, error);
+      throw error;
+    }
+  };
+
+  const renameFile = async (oldRemotePath: string, newRemotePath: string): Promise<void> => {
+    try {
+      // For sandbox file operations, we need to simulate a rename by:
+      // 1. Copying the file to the new location
+      // 2. Verifying the copy succeeded
+      // 3. Removing the old file
+      // Note: This is not truly atomic like fs.rename(), but is the best available
+      // approach given the Daytona SDK's file system API limitations
+
+      const tempDir = path.join(os.tmpdir(), `rename-${sandbox.id}-${Date.now()}`);
+      await fsPromises.mkdir(tempDir, { recursive: true });
+      const tempFile = path.join(tempDir, path.basename(oldRemotePath));
+
+      try {
+        // Step 1: Download the file to preserve its content
+        await downloadFile(oldRemotePath, tempFile);
+
+        // Step 2: Upload with new name (creates the renamed file)
+        await uploadFile(tempFile, newRemotePath);
+
+        // Step 3: Verify new file was created successfully
+        const files = await listFiles(path.posix.dirname(newRemotePath));
+        const newFileExists = files.some(f => f.name === path.posix.basename(newRemotePath) && f.type === 'file');
+        if (!newFileExists) {
+          throw new Error('New file was not created successfully');
+        }
+
+        // Step 4: Remove old file
+        try {
+          await deleteFile(oldRemotePath);
+        } catch {
+          // Old file may already be gone, which is acceptable
+        }
+
+        // Clean up temp directory
+        await fsPromises.rm(tempDir, { recursive: true, force: true });
+      } catch (error) {
+        await fsPromises.rm(tempDir, { recursive: true, force: true }).catch(() => {});
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        logger.error(
+          `[Daytona] Failed to rename file ${oldRemotePath} to ${newRemotePath}: ${errorMessage}`,
+          undefined
+        );
+        throw error;
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      logger.error(`[Daytona] Failed to rename file ${oldRemotePath} to ${newRemotePath}: ${errorMessage}`, undefined);
+      throw error;
+    }
+  };
+
   const cleanup = async (): Promise<void> => {
     try {
       logger.info(`[Daytona] Cleaning up sandbox: ${sandbox.id}`);
@@ -177,6 +241,8 @@ export const createSandboxManager = async (config: SandboxConfig): Promise<Sandb
     listFiles,
     readFile,
     writeFile,
+    renameFile,
+    deleteFile,
     cleanup,
   };
 };

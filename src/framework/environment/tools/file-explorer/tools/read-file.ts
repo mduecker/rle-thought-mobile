@@ -10,14 +10,14 @@ import { readBinaryAsDataUrl, readCsv, readExcel, readJpg, readJson, readPdf, re
 /**
  * Create the read_file tool
  */
-export const createReadFileTool = (getState: () => FileExplorerState) => {
+export const createReadFileTool = (getState: () => Promise<FileExplorerState>) => {
   return tool({
     description: 'Read a file. If the file is an .xlsx, returns a CSV string.',
     inputSchema: z.object({
       path: z.string().describe('Path to the file to read'),
     }),
     execute: async ({ path: inputPath }) => {
-      const state = getState();
+      const state = await getState();
       let filePath: string;
 
       if (state.sandboxManager) {

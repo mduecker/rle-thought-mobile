@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import { verifierSetConfigSchema } from './verifier';
-
+import { graderConfigSchema } from './verifier';
 /**
  * Task to be executed by the agent
  */
@@ -15,7 +14,7 @@ export const dataPointSchema = z.object({
   taskId: z.string(),
   prompt: z.string(),
   answer: z.string().optional(),
-  verifiers: verifierSetConfigSchema,
+  verifiers: graderConfigSchema,
 });
 export type DataPoint = z.infer<typeof dataPointSchema>;
 

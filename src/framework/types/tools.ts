@@ -33,7 +33,7 @@ export type ToolLifecycle<TState = unknown> = {
   /**
    * Optional: Get current state (for debugging/inspection)
    */
-  getState?: () => TState;
+  getState?: () => Promise<TState>;
 };
 
 /**
@@ -45,4 +45,11 @@ export type StatefulToolFactory<TState = unknown> = {
 
   /** Lifecycle hooks for managing tool state */
   lifecycle: ToolLifecycle<TState>;
+};
+
+export type ToolStateManager<TState = unknown> = {
+  getState: () => Promise<TState>;
+  setState: (state: TState | ((prev: TState) => TState)) => void;
+  export?: (outputDir: string) => Promise<Array<{ filename: string; absolutePath: string }>>;
+  cleanup: () => Promise<void>;
 };

@@ -26,6 +26,7 @@ export const createTravelSearchEnvironment = (episodeId?: string): EnvironmentCo
     agent,
     tools: toolFactory.tools,
     lifecycle: toolFactory.lifecycle,
+    toolVerifiers: {},
     episodeId: id,
   };
 };

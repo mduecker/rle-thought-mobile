@@ -1,4 +1,5 @@
 import type { RunResult } from './result';
+import type { FunctionDefinition } from './tools';
 
 /**
  * Configuration for running the environment
@@ -47,5 +48,6 @@ export type DatasetRunResult = {
     durationMs: number;
     passAtK: number;
     parallelization: number;
+    availableTools: FunctionDefinition[];
   };
 };

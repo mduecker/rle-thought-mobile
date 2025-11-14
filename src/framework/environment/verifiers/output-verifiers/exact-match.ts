@@ -1,9 +1,9 @@
 import type { Criterion } from '@packages/rle/framework/types';
 import { randomUUID } from 'node:crypto';
 import { openai } from '@ai-sdk/openai';
+import { criterion } from '@packages/rle/framework/environment/verifiers/criteria';
 import { generateObject } from 'ai';
 import { z } from 'zod';
-import { criterion } from '../rubric';
 
 /**
  * Schema for LLM exact-match evaluation response
