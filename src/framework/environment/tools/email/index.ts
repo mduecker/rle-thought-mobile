@@ -1,7 +1,9 @@
 import type { StatefulToolFactory } from '@packages/rle/framework/types';
+import type { EmailStateManager } from './state';
 import type { EmailToolOptions, EmailToolState } from './types';
 import fs from 'node:fs/promises';
 import { objectify } from 'radash';
+import { createLocalEmailState } from './state';
 import { createGetEmailTool } from './tools/get-email';
 import { createGetThreadTool } from './tools/get-thread';
 import { createListEmailsTool } from './tools/list-emails';
@@ -39,18 +41,21 @@ type EmailArchiveData = {
 export const createEmailTool = (options: EmailToolOptions): StatefulToolFactory<EmailToolState> => {
   const { emailArchivePath, userEmail, userName, sandboxManager } = options;
 
-  // State managed via closure
-  let state: EmailToolState | null = null;
+  // State managed via IEmailState instance
+  let stateManager: EmailStateManager | null = null;
 
-  const getState = (): EmailToolState => {
-    if (!state) {
+  const getState = (): Promise<EmailToolState> => {
+    if (!stateManager) {
       throw new Error('Email tool not initialized. Call lifecycle.init() first.');
     }
-    return state;
+    return stateManager.getState();
   };
 
   const setState = (newState: EmailToolState): void => {
-    state = newState;
+    if (!stateManager) {
+      throw new Error('Email tool not initialized. Call lifecycle.init() first.');
+    }
+    stateManager.setState(newState);
   };
 
   // Create all tool instances with access to state
@@ -86,17 +91,22 @@ export const createEmailTool = (options: EmailToolOptions): StatefulToolFactory<
         const emails = archiveData.emails || [];
         const threads = objectify(archiveData.threads || [], x => x.id);
 
-        state = {
+        stateManager = createLocalEmailState({
           emails,
           threads,
           sentEmails: [],
-        };
+        });
       },
       reset: async () => {
-        // No cleanup needed for in-memory state
-        state = null;
+        if (stateManager) {
+          await stateManager.cleanup();
+          stateManager = null;
+        }
       },
-      getState: () => state as EmailToolState,
+      export: async (outputDir: string) => {
+        return stateManager?.export?.(outputDir) ?? [];
+      },
+      getState: async () => await stateManager!.getState(),
     },
   };
 };

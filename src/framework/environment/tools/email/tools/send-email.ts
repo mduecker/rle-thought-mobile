@@ -7,7 +7,7 @@ import { z } from 'zod';
  * Create the send_email tool
  */
 export const createSendEmailTool = (
-  getState: () => EmailToolState,
+  getState: () => Promise<EmailToolState>,
   setState: (state: EmailToolState) => void,
   options: { userEmail: string; userName: string }
 ) => {
@@ -26,7 +26,7 @@ export const createSendEmailTool = (
       cc: z.string().email().optional().describe('Optional: CC recipient email address'),
     }),
     execute: async ({ to, subject, body, thread_id, cc }) => {
-      const current = getState();
+      const current = await getState();
 
       if (thread_id && !current.threads[thread_id]) {
         return {

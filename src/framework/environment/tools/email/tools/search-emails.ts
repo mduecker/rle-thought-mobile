@@ -21,7 +21,7 @@ type EmailSearchItem = {
 /**
  * Create the search_emails tool
  */
-export const createSearchEmailsTool = (getState: () => EmailToolState) => {
+export const createSearchEmailsTool = (getState: () => Promise<EmailToolState>) => {
   return tool({
     description: 'Search emails by keyword in subject, body, or sender',
     inputSchema: z.object({
@@ -32,7 +32,7 @@ export const createSearchEmailsTool = (getState: () => EmailToolState) => {
         .describe('Optional label filter (inbox, sent, starred, important, all)'),
     }),
     execute: async ({ query, label }) => {
-      const { emails, sentEmails } = getState();
+      const { emails, sentEmails } = await getState();
 
       let dataset: EmailSearchItem[] = [];
       if (label === 'sent') {

@@ -8,7 +8,7 @@ import { loadWorkbook, saveWorkbook, setCellValue } from './xlsx-utils';
 /**
  * Create the write_cell tool
  */
-export const createWriteCellTool = (getState: () => FileExplorerState) => {
+export const createWriteCellTool = (getState: () => Promise<FileExplorerState>) => {
   return tool({
     description: 'Write a value to a cell in an XLSX file.',
     inputSchema: z.object({
@@ -18,7 +18,7 @@ export const createWriteCellTool = (getState: () => FileExplorerState) => {
       value: z.any().describe('Value to write to the cell'),
     }),
     execute: async ({ path: inputPath, sheetName, cell, value }) => {
-      const state = getState();
+      const state = await getState();
       let filePath: string;
       let remotePath: string | undefined;
 

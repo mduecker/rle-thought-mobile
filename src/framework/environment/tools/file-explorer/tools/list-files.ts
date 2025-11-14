@@ -26,14 +26,14 @@ type FileTree = {
 /**
  * Create the list_files tool
  */
-export const createListFilesTool = (getState: () => FileExplorerState) => {
+export const createListFilesTool = (getState: () => Promise<FileExplorerState>) => {
   return tool({
     description: 'List all files and directories in the specified path. Returns a tree structure.',
     inputSchema: z.object({
       path: z.string().optional().describe('Path to list (defaults to root)'),
     }),
     execute: async ({ path: inputPath = '.' }) => {
-      const state = getState();
+      const state = await getState();
 
       if (state.sandboxManager) {
         // Using Daytona sandbox - list files remotely

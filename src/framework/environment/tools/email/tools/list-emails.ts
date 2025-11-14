@@ -22,7 +22,7 @@ type EmailListItem = {
 /**
  * Create the list_emails tool
  */
-export const createListEmailsTool = (getState: () => EmailToolState) => {
+export const createListEmailsTool = (getState: () => Promise<EmailToolState>) => {
   return tool({
     description: 'List emails from the archive with optional filtering',
     inputSchema: z.object({
@@ -40,7 +40,7 @@ export const createListEmailsTool = (getState: () => EmailToolState) => {
       search: z.string().optional().describe('Optional search query to filter by subject/body/sender'),
     }),
     execute: async ({ label = 'inbox', limit = 50, search }) => {
-      const { emails, sentEmails } = getState();
+      const { emails, sentEmails } = await getState();
 
       let raw: EmailListItem[] = [];
 

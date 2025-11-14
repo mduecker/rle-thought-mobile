@@ -42,6 +42,7 @@ export const createAgent = ({
       const { text, steps } = await generateText({
         model,
         tools,
+        system: prompts.system,
         prompt: task.prompt,
         stopWhen: stepCountIs(100),
         experimental_telemetry: {

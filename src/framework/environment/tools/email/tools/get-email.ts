@@ -5,14 +5,14 @@ import { z } from 'zod';
 /**
  * Create the get_email tool
  */
-export const createGetEmailTool = (getState: () => EmailToolState) => {
+export const createGetEmailTool = (getState: () => Promise<EmailToolState>) => {
   return tool({
     description: 'Get full email by ID',
     inputSchema: z.object({
       email_id: z.number().int().positive().describe('The email ID to retrieve'),
     }),
     execute: async ({ email_id }) => {
-      const { emails } = getState();
+      const { emails } = await getState();
       const email = emails.find(e => e.id === email_id);
 
       if (!email) {

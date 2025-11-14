@@ -8,14 +8,14 @@ import { loadWorkbook } from './xlsx-utils';
 /**
  * Create the list_sheets tool
  */
-export const createListSheetsTool = (getState: () => FileExplorerState) => {
+export const createListSheetsTool = (getState: () => Promise<FileExplorerState>) => {
   return tool({
     description: 'List all sheet names in an XLSX file.',
     inputSchema: z.object({
       path: z.string().describe('Path to XLSX file (e.g., "document.xlsx")'),
     }),
     execute: async ({ path: inputPath }) => {
-      const state = getState();
+      const state = await getState();
       let filePath: string;
 
       if (state.sandboxManager) {

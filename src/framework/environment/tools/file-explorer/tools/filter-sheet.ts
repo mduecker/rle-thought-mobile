@@ -1,7 +1,7 @@
 import type { FileExplorerState } from '../types';
 import path from 'node:path';
+import * as XLSX from '@e965/xlsx';
 import { tool } from 'ai';
-import * as XLSX from 'xlsx';
 import { z } from 'zod';
 import { safeJoin } from '../index';
 import { loadWorkbook } from './xlsx-utils';
@@ -9,7 +9,7 @@ import { loadWorkbook } from './xlsx-utils';
 /**
  * Create the filter_sheet tool
  */
-export const createFilterSheetTool = (getState: () => FileExplorerState) => {
+export const createFilterSheetTool = (getState: () => Promise<FileExplorerState>) => {
   return tool({
     description: 'Filter and search rows in an XLSX file by column values.',
     inputSchema: z.object({
@@ -20,7 +20,7 @@ export const createFilterSheetTool = (getState: () => FileExplorerState) => {
       headerRow: z.number().default(1).describe('Row number containing headers (default: 1)'),
     }),
     execute: async ({ path: inputPath, sheetName, column, searchTerms, headerRow = 1 }) => {
-      const state = getState();
+      const state = await getState();
       let filePath: string;
 
       if (state.sandboxManager) {
