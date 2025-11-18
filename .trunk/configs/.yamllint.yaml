@@ -1,0 +1,9 @@
+rules:
+  quoted-strings:
+    required: only-when-needed
+    extra-allowed: ["{|}"]
+    ignore:
+      - shipit*
+  key-duplicates: {}
+  octal-values:
+    forbid-implicit-octal: true
