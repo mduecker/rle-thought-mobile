@@ -1,0 +1,17 @@
+# Build outputs and dependencies
+node_modules/
+dist/
+build/
+
+# Generated/auto-generated files
+*.d.ts
+.env*
+
+# Lock files and configs that shouldn't be formatted
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Results and output
+results/
+output/

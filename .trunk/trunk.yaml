@@ -1,0 +1,83 @@
+# This file controls the behavior of Trunk: https://docs.trunk.io/cli
+# To learn more about the format of this file, see https://docs.trunk.io/reference/trunk-yaml
+version: 0.1
+cli:
+  version: 1.25.0
+# Trunk provides extensibility via plugins. (https://docs.trunk.io/plugins)
+repo:
+  trunk_branch: refs/remotes/origin/main
+plugins:
+  sources:
+    - id: trunk
+      ref: v1.7.4
+      uri: https://github.com/trunk-io/plugins
+# Many linters and tools depend on runtimes - configure them here. (https://docs.trunk.io/runtimes)
+runtimes:
+  enabled:
+    - go@1.21.0
+    - node@>=22.16.0
+    - python@3.10.8
+tools:
+  definitions:
+    - name: tsc
+      runtime: node
+      package: typescript
+      known_good_version: 5.9.3
+# This is the section where you manage your linters. (https://docs.trunk.io/check/configuration)
+lint:
+  definitions:
+    - name: eslint
+      files: [typescript, javascript, json]
+    - name: typecheck
+      files: [typescript]
+      tools: [tsc]
+      commands:
+        - name: check
+          output: regex
+          parse_regex: (?m)^\s*(?P<path>.*?)\((?P<line>\d+),(?P<column>\d+)\):\s*(?P<level>error|warning)\s+(?P<code>TS\d+):\s*(?P<message>.*)$
+          target: .
+          run: tsc --noEmit
+          success_codes: [0, 1, 2]
+          read_output_from: stdout
+          disable_upstream: true
+          run_when: [cli]
+          run_linter_from: workspace
+          sandbox_type: expanded
+      affects_cache:
+        - tsconfig.json
+        - "**/tsconfig.json"
+        - package.json
+        - "**/package.json"
+        - yarn.lock
+  triggers:
+    - linters: [typecheck]
+      paths:
+        - "**/*.ts"
+        - tsconfig*.json
+        - "**/tsconfig*.json"
+        - package.json
+        - "**/package.json"
+        - yarn.lock
+      targets:
+        - .
+  enabled:
+    - actionlint@1.7.8
+    - eslint@9.39.1
+    - git-diff-check
+    - hadolint@2.14.0
+    - markdownlint@0.45.0
+    - prettier@3.6.2
+    - shellcheck@0.11.0
+    - shfmt@3.6.0
+    - trufflehog@3.91.0
+    - yamllint@1.37.1
+  disabled:
+    - checkov
+    - osv-scanner
+    - typecheck
+actions:
+  enabled:
+    - trunk-announce
+    - trunk-check-pre-push
+    - trunk-fmt-pre-commit
+    - trunk-upgrade-available
