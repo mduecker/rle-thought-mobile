@@ -33,7 +33,7 @@ export default antfu(
     },
 
     // Files and directories to ignore
-    ignores: ['node_modules', 'dist', 'build', 'results', '*.config.js', '*.config.mjs'],
+    ignores: ['node_modules', 'dist', 'build', 'results', '*.config.js', '*.config.mjs', '**/*.md'],
   },
 
   // Disable rules that conflict with Prettier
