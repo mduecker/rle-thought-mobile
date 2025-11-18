@@ -11,9 +11,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "trunk:check": "trunk check",
+    "trunk:check:fix": "trunk check -y",
+    "trunk:fmt": "trunk fmt",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "check": "trunk check"
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^2.0.42",
