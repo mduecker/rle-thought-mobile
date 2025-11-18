@@ -8,7 +8,12 @@
     "run:travel-search": "DOTENV_CONFIG_PATH=.env.local tsx -r dotenv/config ./src/cli.ts --env travel-search --dataset src/environments/travel-search/dataset/task-001.json",
     "run:financial-analyst": "DOTENV_CONFIG_PATH=.env.local tsx -r dotenv/config ./src/cli.ts --env financial-analyst --dataset src/environments/financial-analyst/dataset/task-001.json",
     "run:mini-stripe": "DOTENV_CONFIG_PATH=.env.local tsx -r dotenv/config ./src/cli.ts --env mini-stripe --dataset src/environments/mini-stripe/dataset/task-001.json",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "trunk check"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^2.0.42",
@@ -40,9 +45,14 @@
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@antfu/eslint-config": "^6.2.0",
     "@types/mime-types": "^3.0.1",
     "@types/node": "^24.10.1",
     "@types/papaparse": "^5.3.15",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-format": "^1.0.2",
+    "prettier": "^3.6.2",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
   }
