@@ -7,6 +7,8 @@
 
 import antfu from '@antfu/eslint-config';
 import prettierConfig from 'eslint-config-prettier';
+import enforceLoggerArguments from './eslint-rules/enforce-logger-arguments.js';
+import requireLogger from './eslint-rules/require-logger.js';
 
 export default antfu(
   // ═══════════════════════════════════════════════════════════════════════════
@@ -43,6 +45,16 @@ export default antfu(
   // MAIN RULES CONFIGURATION
   // ═══════════════════════════════════════════════════════════════════════════
   {
+    // Plugin definitions for custom rules
+    plugins: {
+      logger: {
+        rules: {
+          'prefer-custom-logger': requireLogger,
+          'enforce-logger-arguments': enforceLoggerArguments,
+        },
+      },
+    },
+
     rules: {
       // ─────────────────────────────────────────────────────────────────────
       // TYPESCRIPT SAFETY OVERRIDES
@@ -64,6 +76,13 @@ export default antfu(
       // CONSOLE & DEBUGGING
       // ─────────────────────────────────────────────────────────────────────
       'no-console': ['error', { allow: ['warn', 'error', 'info'] }],
+
+      // ─────────────────────────────────────────────────────────────────────
+      // LOGGER ENFORCEMENT
+      // Enforce structured logging via @packages/telemetry logger
+      // ─────────────────────────────────────────────────────────────────────
+      'logger/prefer-custom-logger': 'warn', // Prefer logger over console.error/warn/info
+      'logger/enforce-logger-arguments': 'error', // Enforce correct logger.error(msg, error, ctx) signature
 
       // ─────────────────────────────────────────────────────────────────────
       // ESLINT COMMENTS
